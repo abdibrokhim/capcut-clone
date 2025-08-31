@@ -1,0 +1,40 @@
+{
+  "name": "capcut-clone-web-editor",
+  "version": "1.0.0",
+  "description": "A web-based video editor built with WebGPU, WebCodecs, and modern web technologies",
+  "main": "index.html",
+  "scripts": {
+    "dev": "python3 -m http.server 8000 || python -m http.server 8000",
+    "serve": "npx serve . -l 8000",
+    "start": "npm run serve"
+  },
+  "keywords": [
+    "video-editor",
+    "webgpu",
+    "webcodecs",
+    "web-assembly",
+    "javascript",
+    "browser",
+    "multimedia"
+  ],
+  "author": "CapCut Clone Project",
+  "license": "MIT",
+  "devDependencies": {
+    "serve": "^14.2.1"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-repo/capcut-clone"
+  },
+  "bugs": {
+    "url": "https://github.com/your-repo/capcut-clone/issues"
+  },
+  "homepage": "https://github.com/your-repo/capcut-clone#readme",
+  "browserslist": [
+    "Chrome >= 113",
+    "Edge >= 113"
+  ]
+}

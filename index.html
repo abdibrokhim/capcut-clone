@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CapCut Clone - Web Video Editor</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/ui.css">
+    <link rel="stylesheet" href="styles/timeline.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Header/Toolbar -->
+        <header class="toolbar">
+            <div class="toolbar-section toolbar-left">
+                <button id="new-project" class="toolbar-btn">New</button>
+                <button id="open-project" class="toolbar-btn">Open</button>
+                <button id="save-project" class="toolbar-btn">Save</button>
+                <button id="export-project" class="toolbar-btn primary">Export</button>
+            </div>
+            
+            <div class="toolbar-section toolbar-center">
+                <button id="undo" class="toolbar-btn" title="Undo">↶</button>
+                <button id="redo" class="toolbar-btn" title="Redo">↷</button>
+                <div class="separator"></div>
+                <button id="cut-tool" class="toolbar-btn tool-btn active" title="Cut Tool">✂</button>
+                <button id="select-tool" class="toolbar-btn tool-btn" title="Select Tool">↖</button>
+                <button id="split-tool" class="toolbar-btn tool-btn" title="Split Tool">│</button>
+            </div>
+            
+            <div class="toolbar-section toolbar-right">
+                <button id="play-pause" class="toolbar-btn play-btn">▶</button>
+                <span id="timecode">00:00:00</span>
+                <button id="fullscreen" class="toolbar-btn">⛶</button>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- Left Sidebar - Media Library -->
+            <aside class="media-library">
+                <div class="panel-header">
+                    <h3>Media Library</h3>
+                    <button id="import-media" class="import-btn">+ Import</button>
+                </div>
+                
+                <div class="media-tabs">
+                    <button class="tab-btn active" data-tab="video">Video</button>
+                    <button class="tab-btn" data-tab="audio">Audio</button>
+                    <button class="tab-btn" data-tab="images">Images</button>
+                </div>
+                
+                <div class="media-grid" id="media-grid">
+                    <!-- Media items will be dynamically added here -->
+                </div>
+                
+                <input type="file" id="file-input" multiple accept="video/*,audio/*,image/*" style="display: none;">
+            </aside>
+
+            <!-- Center - Preview and Timeline -->
+            <main class="editor-main">
+                <!-- Preview Area -->
+                <div class="preview-container">
+                    <div class="preview-header">
+                        <h3>Preview</h3>
+                        <div class="preview-controls">
+                            <select id="preview-quality">
+                                <option value="1">Full Quality</option>
+                                <option value="0.5">Half Quality</option>
+                                <option value="0.25">Quarter Quality</option>
+                            </select>
+                            <button id="preview-fullscreen">⛶</button>
+                        </div>
+                    </div>
+                    
+                    <div class="preview-wrapper">
+                        <canvas id="preview-canvas" width="1280" height="720"></canvas>
+                        <div class="preview-overlay">
+                            <div class="playhead" id="preview-playhead"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Timeline Area -->
+                <div class="timeline-container">
+                    <div class="timeline-header">
+                        <h3>Timeline</h3>
+                        <div class="timeline-controls">
+                            <button id="add-video-track">+ Video</button>
+                            <button id="add-audio-track">+ Audio</button>
+                            <div class="zoom-controls">
+                                <button id="zoom-out">-</button>
+                                <input type="range" id="timeline-zoom" min="0.1" max="5" step="0.1" value="1">
+                                <button id="zoom-in">+</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-wrapper">
+                        <div class="timeline-ruler" id="timeline-ruler"></div>
+                        <div class="timeline-tracks" id="timeline-tracks">
+                            <!-- Timeline tracks will be dynamically added here -->
+                        </div>
+                        <div class="timeline-playhead" id="timeline-playhead"></div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Right Sidebar - Properties Panel -->
+            <aside class="properties-panel">
+                <div class="panel-header">
+                    <h3>Properties</h3>
+                </div>
+                
+                <div class="properties-tabs">
+                    <button class="tab-btn active" data-tab="transform">Transform</button>
+                    <button class="tab-btn" data-tab="effects">Effects</button>
+                    <button class="tab-btn" data-tab="color">Color</button>
+                    <button class="tab-btn" data-tab="audio">Audio</button>
+                </div>
+                
+                <div class="properties-content" id="properties-content">
+                    <!-- Transform Panel -->
+                    <div class="property-group active" data-group="transform">
+                        <div class="property-item">
+                            <label>Position X</label>
+                            <input type="number" id="pos-x" value="0" step="1">
+                        </div>
+                        <div class="property-item">
+                            <label>Position Y</label>
+                            <input type="number" id="pos-y" value="0" step="1">
+                        </div>
+                        <div class="property-item">
+                            <label>Scale</label>
+                            <input type="range" id="scale" min="0.1" max="3" step="0.01" value="1">
+                            <span class="value-display" id="scale-value">100%</span>
+                        </div>
+                        <div class="property-item">
+                            <label>Rotation</label>
+                            <input type="range" id="rotation" min="-180" max="180" step="1" value="0">
+                            <span class="value-display" id="rotation-value">0°</span>
+                        </div>
+                        <div class="property-item">
+                            <label>Opacity</label>
+                            <input type="range" id="opacity" min="0" max="1" step="0.01" value="1">
+                            <span class="value-display" id="opacity-value">100%</span>
+                        </div>
+                    </div>
+
+                    <!-- Effects Panel -->
+                    <div class="property-group" data-group="effects">
+                        <div class="effects-list">
+                            <button class="effect-btn" data-effect="blur">Blur</button>
+                            <button class="effect-btn" data-effect="sharpen">Sharpen</button>
+                            <button class="effect-btn" data-effect="vintage">Vintage</button>
+                            <button class="effect-btn" data-effect="black-white">B&W</button>
+                        </div>
+                    </div>
+
+                    <!-- Color Panel -->
+                    <div class="property-group" data-group="color">
+                        <div class="property-item">
+                            <label>Brightness</label>
+                            <input type="range" id="brightness" min="-1" max="1" step="0.01" value="0">
+                            <span class="value-display" id="brightness-value">0%</span>
+                        </div>
+                        <div class="property-item">
+                            <label>Contrast</label>
+                            <input type="range" id="contrast" min="-1" max="1" step="0.01" value="0">
+                            <span class="value-display" id="contrast-value">0%</span>
+                        </div>
+                        <div class="property-item">
+                            <label>Saturation</label>
+                            <input type="range" id="saturation" min="-1" max="1" step="0.01" value="0">
+                            <span class="value-display" id="saturation-value">0%</span>
+                        </div>
+                        <div class="property-item">
+                            <label>Hue</label>
+                            <input type="range" id="hue" min="-180" max="180" step="1" value="0">
+                            <span class="value-display" id="hue-value">0°</span>
+                        </div>
+                    </div>
+
+                    <!-- Audio Panel -->
+                    <div class="property-group" data-group="audio">
+                        <div class="property-item">
+                            <label>Volume</label>
+                            <input type="range" id="volume" min="0" max="2" step="0.01" value="1">
+                            <span class="value-display" id="volume-value">100%</span>
+                        </div>
+                        <div class="property-item">
+                            <label>Pan</label>
+                            <input type="range" id="pan" min="-1" max="1" step="0.01" value="0">
+                            <span class="value-display" id="pan-value">Center</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- Loading Screen -->
+        <div id="loading-screen" class="loading-screen">
+            <div class="spinner"></div>
+            <p>Loading Video Editor...</p>
+        </div>
+
+        <!-- Modal for Export -->
+        <div id="export-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Export Video</h2>
+                    <button class="modal-close">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="export-settings">
+                        <div class="setting-group">
+                            <label>Format</label>
+                            <select id="export-format">
+                                <option value="mp4">MP4 (H.264)</option>
+                                <option value="webm">WebM (VP9)</option>
+                            </select>
+                        </div>
+                        <div class="setting-group">
+                            <label>Quality</label>
+                            <select id="export-quality">
+                                <option value="high">High (1080p)</option>
+                                <option value="medium">Medium (720p)</option>
+                                <option value="low">Low (480p)</option>
+                            </select>
+                        </div>
+                        <div class="setting-group">
+                            <label>Frame Rate</label>
+                            <select id="export-framerate">
+                                <option value="30">30 FPS</option>
+                                <option value="24">24 FPS</option>
+                                <option value="60">60 FPS</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="export-progress" id="export-progress" style="display: none;">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress-fill"></div>
+                        </div>
+                        <span id="progress-text">0%</span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="cancel-export" class="btn-secondary">Cancel</button>
+                    <button id="start-export" class="btn-primary">Export</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Modules -->
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
